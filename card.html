@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>card-tilt-lab · 九档牌面</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #14161c;
+    color: #e8e6df;
+    font: 14px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header { padding: 24px 28px 8px; }
+  h1 { font-size: 18px; margin: 0 0 6px; font-weight: 600; }
+  .script { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; color: #9fb4d8; }
+  .script b { color: #ffd479; font-weight: 600; }
+  main { padding: 12px 28px 40px; }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 14px 0;
+    border-top: 1px solid #262a35;
+  }
+  .index {
+    flex: 0 0 34px;
+    padding-top: 26px;
+    color: #7d8494;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage {
+    position: relative;
+    flex: 0 0 220px;
+    height: 120px;
+    background:
+      linear-gradient(#1d212b, #1d212b),
+      #1d212b;
+    border: 1px solid #2c3140;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card {
+    position: absolute;
+    left: 40px;
+    top: 18px;
+    width: 46px;
+    height: 60px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #f4e3b1, #d9b36a);
+    border: 1px solid #8a6d3b;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+    transform-origin: 0 0;
+  }
+  .card::after {
+    content: attr(data-suit);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #5a4321;
+    font-size: 20px;
+  }
+  .code {
+    flex: 1;
+    min-width: 0;
+    padding-top: 24px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    color: #b7c4dd;
+    white-space: normal;
+  }
+  .code .scale { color: #8be0a2; }
+  .code .rotate { color: #ffd479; }
+  .note { padding: 0 28px 28px; color: #8b93a5; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>九档牌面 · translate / rotate / scale</h1>
+  <div class="script">出发稿：translate(12px, 8px) rotate(90deg) <b>scale(1)</b></div>
+  <div class="script">收场稿：translate(60px, 32px) rotate(90deg) <b>scale(3)</b></div>
+  <div class="script">牌上九档把同一个倍数写两遍，逗号后不空格：scale(1,1) … scale(3,3)；旋转始终 rotate(90deg)。</div>
+</header>
+<main id="board"></main>
+<p class="note">横每档 +6（12→60，八段共 48），竖每档 +3（8→32，八段共 24），缩放每档 +0.25（1→3，两轴相等）。卡片停在 translate(60px, 32px) rotate(90deg) scale(3,3)。</p>
+<script type="module">
+  import {interpolateTransformCss, quantize} from "./src/index.js";
+
+  const start = "translate(12px, 8px) rotate(90deg) scale(1)";
+  const end = "translate(60px, 32px) rotate(90deg) scale(3)";
+  const steps = quantize(interpolateTransformCss(start, end), 9);
+
+  const board = document.getElementById("board");
+  steps.forEach((step, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const index = document.createElement("div");
+    index.className = "index";
+    index.textContent = String(i + 1).padStart(2, "0");
+
+    const stage = document.createElement("div");
+    stage.className = "stage";
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.suit = "♠";
+    card.style.transform = step;
+    stage.appendChild(card);
+
+    const code = document.createElement("div");
+    code.className = "code";
+    code.innerHTML = step
+      .replace(/rotate\([^)]+\)/, m => `<span class="rotate">${m}</span>`)
+      .replace(/scale\([^)]+\)/, m => `<span class="scale">${m}</span>`);
+
+    row.append(index, stage, code);
+    board.appendChild(row);
+  });
+</script>
+</body>
+</html>
